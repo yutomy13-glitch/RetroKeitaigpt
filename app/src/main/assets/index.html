@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>Retro Keitai</title>
+<style>
+:root{--ink:#10251d;--green:#b8d9a2;--lime:#d7efb7;--dark:#1a3025;--line:#526e55}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,"Noto Sans JP",sans-serif;background:#101820;color:#fff;overflow:hidden;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center;padding:10px}
+.device{width:min(100%,420px);height:min(96dvh,850px);background:linear-gradient(145deg,#38434a,#11191e 38%,#29343a);border:2px solid #657078;border-radius:38px;padding:17px 15px 20px;box-shadow:0 18px 50px #000b,inset 0 0 0 2px #111}
+.brand{text-align:center;color:#cbd2d5;font-size:10px;letter-spacing:5px;height:19px}
+.screen{height:53%;min-height:300px;max-height:470px;border:7px solid #090f12;border-radius:15px;background:linear-gradient(#d5e9c7,#a9c995);color:var(--ink);position:relative;overflow:hidden;box-shadow:inset 0 0 18px #314b3155}
+.status{height:23px;background:#344d3a;color:#e7f4dc;display:flex;justify-content:space-between;align-items:center;padding:0 9px;font-size:10px}
+.wallpaper{height:calc(100% - 23px);padding:14px 12px 10px;display:flex;flex-direction:column}
+.clock{text-align:center;font-size:clamp(38px,12vw,58px);font-weight:300;letter-spacing:-2px;margin-top:12px;text-shadow:1px 2px #fff8}
+.date{text-align:center;font-size:12px;margin-top:0}
+.carrier{text-align:center;font-size:10px;margin-top:16px;opacity:.8}
+.softkeys{position:absolute;bottom:0;left:0;right:0;height:25px;background:#38533d;color:#eff9e8;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:10px}
+.menu{display:none;height:100%;padding:10px 7px 30px}
+.menu-title{text-align:center;font-weight:bold;font-size:13px;margin:2px 0 9px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 5px;flex:1}
+.app{border:1px solid #6d8a65;border-radius:7px;background:#dff0d4aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;min-height:62px}
+.app.selected{background:#426847;color:#fff;outline:2px solid #f1ffe7;transform:scale(1.03)}
+.glyph{font-size:25px;line-height:1.1}
+.panel{display:none;height:100%;padding:20px 14px 35px;text-align:center}
+.panel h2{font-size:17px;margin:8px 0 22px}.panel p{font-size:12px;line-height:1.8}
+.controls{margin:12px auto 0;width:min(78%,270px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+.key{height:40px;border-radius:20px;border:1px solid #78848a;background:linear-gradient(#56636b,#202a30);color:#fff;font-size:17px;box-shadow:0 3px 4px #0008;display:flex;align-items:center;justify-content:center;user-select:none}
+.key:active{transform:translateY(2px);background:#71818a}
+.dpad{height:49px;width:49px;border-radius:12px;font-size:19px;margin:auto}
+.center{background:linear-gradient(#7e9b70,#3d5c3b);font-size:11px}
+.num{height:35px;font-size:14px}.sub{font-size:8px;color:#cbd4d7;margin-left:4px}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:9px}
+.hint{text-align:center;color:#aeb9be;font-size:9px;margin-top:10px}
+@media(max-height:650px){.device{height:98dvh;padding:9px 12px}.screen{height:50%;min-height:260px}.controls{gap:5px;margin-top:7px}.key{height:32px}.dpad{height:39px;width:39px}.num{height:29px}.brand{height:13px}}
+</style></head>
+<body><main class="device"><div class="brand">RETRO KEITAI</div>
+<section class="screen">
+<div class="status"><span id="signal">▮▮▮▮ 4G</span><span>◉　▰ 87%</span></div>
+<div class="wallpaper" id="standby"><div class="clock" id="clock">00:00</div><div class="date" id="date">----</div><div class="carrier">WELCOME BACK</div></div>
+<div class="menu" id="menu"><div class="menu-title">メインメニュー</div><div class="grid" id="grid"></div></div>
+<div class="panel" id="panel"><h2 id="panelTitle"></h2><p id="panelText"></p></div>
+<div class="softkeys"><span id="leftSoft">メニュー</span><span id="rightSoft">カメラ</span></div>
+</section>
+<div class="controls">
+<div></div><div class="key dpad" onclick="move(0,-1)">▲</div><div></div>
+<div class="key dpad" onclick="move(-1,0)">◀</div><div class="key dpad center" onclick="selectItem()">決定</div><div class="key dpad" onclick="move(1,0)">▶</div>
+<div></div><div class="key dpad" onclick="move(0,1)">▼</div><div></div>
+</div>
+<div class="bottom-row"><div class="key" onclick="backToHome()">CLR</div><div class="key center" onclick="toggleMenu()">MENU</div><div class="key" onclick="openQuick()">📷</div></div>
+<div class="controls" style="margin-top:8px">
+<div class="key num" onclick="dial('1')">1<span class="sub">　</span></div><div class="key num" onclick="dial('2')">2<span class="sub"> ABC</span></div><div class="key num" onclick="dial('3')">3<span class="sub"> DEF</span></div>
+<div class="key num" onclick="dial('4')">4<span class="sub"> GHI</span></div><div class="key num" onclick="dial('5')">5<span class="sub"> JKL</span></div><div class="key num" onclick="dial('6')">6<span class="sub"> MNO</span></div>
+<div class="key num" onclick="dial('7')">7<span class="sub"> PQRS</span></div><div class="key num" onclick="dial('8')">8<span class="sub"> TUV</span></div><div class="key num" onclick="dial('9')">9<span class="sub"> WXYZ</span></div>
+</div><div class="hint">▲▼◀▶ で操作 ・ 決定で開く ・ CLRで戻る</div>
+</main>
+<script>
+const apps=[["電話","☎️","通話機能は準備中です。"],["メール","✉️","メール機能は準備中です。"],["カメラ","📷","カメラ機能は準備中です。"],["データフォルダ","🗂️","写真やファイルの機能は準備中です。"],["ミュージック","🎵","音楽機能は準備中です。"],["時計","⏰","アラーム機能は準備中です。"],["メモ帳","📝","メモ機能は準備中です。"],["電卓","🔢","電卓機能は準備中です。"],["設定","⚙️","設定機能は準備中です。"]];
+let mode="standby",selected=0;
+const $=id=>document.getElementById(id);
+function updateClock(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",hour12:false});$("date").textContent=d.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"});}
+function render(){ $("grid").innerHTML=apps.map((a,i)=>'<div class="app '+(i===selected?'selected':'')+'" onclick="selected='+i+';render();selectItem()"><div class="glyph">'+a[1]+'</div><div>'+a[0]+'</div></div>').join("");}
+function show(){ $("standby").style.display=mode==="standby"?"flex":"none";$("menu").style.display=mode==="menu"?"flex":"none";$("panel").style.display=mode==="panel"?"block":"none";$("leftSoft").textContent=mode==="standby"?"メニュー":mode==="menu"?"決定":"戻る";$("rightSoft").textContent=mode==="standby"?"カメラ":"終了";}
+function toggleMenu(){if(mode==="standby"){mode="menu";render();}else if(mode==="menu"){mode="standby";}show();}
+function move(dx,dy){if(mode==="standby"){toggleMenu();return;}if(mode!=="menu")return;let col=selected%3,row=Math.floor(selected/3);col=(col+dx+3)%3;row=(row+dy+3)%3;selected=row*3+col;render();}
+function selectItem(){if(mode==="standby"){toggleMenu();return;}if(mode==="menu"){mode="panel";$("panelTitle").textContent=apps[selected][0];$("panelText").textContent=apps[selected][2];show();}}
+function backToHome(){mode="standby";show();}
+function openQuick(){selected=2;selectItem();}
+function dial(n){$("signal").textContent="▮▮▮▮ 4G　"+n;}
+function handleHardwareKey(k){if(k==="ArrowUp")move(0,-1);if(k==="ArrowDown")move(0,1);if(k==="ArrowLeft")move(-1,0);if(k==="ArrowRight")move(1,0);if(k==="Enter")selectItem();}
+updateClock();setInterval(updateClock,1000);show();
+</script></body></html>
